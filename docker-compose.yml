@@ -1,0 +1,54 @@
+version: '3'
+
+services:
+  web:
+    image: jitsi/web:stable-8919
+    restart: always
+    ports:
+      - "80:80"
+    environment:
+      - ENABLE_GUESTS=1
+      - ENABLE_AUTH=0
+      - ENABLE_LOBBY=0
+      - PUBLIC_URL=https://${PUBLIC_DOMAIN}
+      - XMPP_DOMAIN=meet.jitsi
+      - XMPP_AUTH_DOMAIN=auth.meet.jitsi
+      - XMPP_GUEST_DOMAIN=guest.meet.jitsi
+      - XMPP_INTERNAL_MUC_DOMAIN=internal-muc.meet.jitsi
+      - XMPP_MUC_DOMAIN=muc.meet.jitsi
+      - JICOFO_AUTH_USER=focus
+    depends_on:
+      - prosody
+      - jicofo
+      - jvb
+
+  prosody:
+    image: jitsi/prosody:stable-8919
+    restart: always
+    environment:
+      - AUTH_TYPE=anonymous
+      - ENABLE_GUESTS=1
+      - ENABLE_AUTH=0
+    volumes:
+      - prosody-config:/config
+
+  jicofo:
+    image: jitsi/jicofo:stable-8919
+    restart: always
+    depends_on:
+      - prosody
+    environment:
+      - ENABLE_AUTH=0
+      - ENABLE_GUESTS=1
+
+  jvb:
+    image: jitsi/jvb:stable-8919
+    restart: always
+    depends_on:
+      - prosody
+    environment:
+      - PUBLIC_URL=https://${PUBLIC_DOMAIN}
+      - JVB_PORT=10000
+
+volumes:
+  prosody-config:
